@@ -6,8 +6,6 @@ import {
   BookOpenIcon,
   MusicalNoteIcon,
   PuzzlePieceIcon,
-  ChartBarIcon,
-  TrophyIcon,
   DocumentTextIcon,
   UserGroupIcon,
   CheckCircleIcon,
@@ -30,46 +28,54 @@ const Academic = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
- useEffect(() => {
-  const fetchDailyReports = async () => {
-    try {
-      setLoading(true);
-      console.log('Fetching daily reports...');
-      
-      // apiClient now returns just the data array directly
-      const reports = await dailyReportAPI.getAll();
-      console.log('Reports array from API:', reports);
-      
-      // Transform the data
-      const transformedReports = (reports || []).map(report => ({
-        _id: report._id,
-        id: report.id,
-        name: report.name,
-        profileImg: report.profileImg || `https://ui-avatars.com/api/?name=${encodeURIComponent(report.name || 'Student')}&background=3b82f6&color=fff`,
-        todayActivity: report.todayActivity || 'No activity recorded',
-        participation: report.participation === true,
-        health: report.health || 'good',
-        behavior: report.behavior || 'good',
-        teacherNote: report.teacherNote || '',
-        date: report.date,
-        class: report.class || 'N/A'
-      }));
-      
-      console.log('Transformed reports count:', transformedReports.length);
-      setDailyReportData(transformedReports);
-      setError(null);
-    } catch (err) {
-      console.error('Error fetching daily reports:', err);
-      setError('Failed to load daily reports: ' + err.message);
-    } finally {
-      setLoading(false);
-    }
+  // Class mapping function for display
+  const mapClassDisplay = (classValue) => {
+    const classMapping = {
+      'PKG': 'Pre-KG',
+      'LKG': 'LKG',
+      'UKG': 'UKG',
+      'Pre-KG': 'Pre-KG'
+    };
+    return classMapping[classValue] || classValue || 'Pre-KG';
   };
 
-  fetchDailyReports();
-}, []);
+  useEffect(() => {
+    const fetchDailyReports = async () => {
+      try {
+        setLoading(true);
+        console.log('Fetching daily reports...');
+        
+        const reports = await dailyReportAPI.getAll();
+        console.log('Raw reports from API:', reports);
+        
+        const transformedReports = (reports || []).map(report => ({
+          _id: report._id,
+          id: report.id,
+          name: report.name,
+          profileImg: report.profileImg || `https://ui-avatars.com/api/?name=${encodeURIComponent(report.name || 'Student')}&background=3b82f6&color=fff`,
+          todayActivity: report.todayActivity || 'No activity recorded',
+          participation: report.participation === true,
+          health: report.health || 'good',
+          behavior: report.behavior || 'good',
+          teacherNote: report.teacherNote || '',
+          date: report.date,
+          class: mapClassDisplay(report.class)
+        }));
+        
+        console.log('Transformed reports count:', transformedReports.length);
+        setDailyReportData(transformedReports);
+        setError(null);
+      } catch (err) {
+        console.error('Error fetching daily reports:', err);
+        setError('Failed to load daily reports: ' + err.message);
+      } finally {
+        setLoading(false);
+      }
+    };
 
-  // Rest of your static data remains the same
+    fetchDailyReports();
+  }, []);
+
   const activities = [
     { icon: PaintBrushIcon, title: 'Drawing & Coloring', desc: 'Express creativity through colors', color: 'from-pink-400 to-rose-500' },
     { icon: BookOpenIcon, title: 'Alphabet Learning', desc: 'Fun with ABCs and phonics', color: 'from-blue-400 to-cyan-500' },
@@ -79,37 +85,29 @@ const Academic = () => {
 
   const [syllabusData, setSyllabusData] = useState({});
 
-// Add this useEffect after the daily reports fetch
-useEffect(() => {
-  const fetchSyllabus = async () => {
-    try {
-      const response = await syllabusAPI.getAll();
-      let syllabusArray = [];
-      if (response && response.success === true && Array.isArray(response.data)) {
-        syllabusArray = response.data;
-      } else if (Array.isArray(response)) {
-        syllabusArray = response;
+  useEffect(() => {
+    const fetchSyllabus = async () => {
+      try {
+        const response = await syllabusAPI.getAll();
+        let syllabusArray = [];
+        if (response && response.success === true && Array.isArray(response.data)) {
+          syllabusArray = response.data;
+        } else if (Array.isArray(response)) {
+          syllabusArray = response;
+        }
+        
+        const syllabusObj = {};
+        syllabusArray.forEach(item => {
+          syllabusObj[item.grade] = item.subjects;
+        });
+        setSyllabusData(syllabusObj);
+      } catch (err) {
+        console.error('Error fetching syllabus:', err);
       }
-      
-      // Convert array to object with grade as key
-      const syllabusObj = {};
-      syllabusArray.forEach(item => {
-        syllabusObj[item.grade] = item.subjects;
-      });
-      setSyllabusData(syllabusObj);
-    } catch (err) {
-      console.error('Error fetching syllabus:', err);
-    }
-  };
-  
-  fetchSyllabus();
-}, []);
-
-  const achievements = [
-    { title: 'Best Curriculum Award', year: '2023', icon: TrophyIcon },
-    { title: '100% Parent Satisfaction', year: '2023', icon: ChartBarIcon },
-    { title: 'Innovation in Learning', year: '2022', icon: StarIcon },
-  ];
+    };
+    
+    fetchSyllabus();
+  }, []);
 
   const curriculumDetails = {
     title: 'Comprehensive Learning Curriculum',
@@ -191,21 +189,20 @@ useEffect(() => {
     </div>
   );
 
-  
   const formatDate = (dateString) => {
-  if (!dateString) return 'N/A';
-  try {
-    const date = new Date(dateString);
-    if (isNaN(date.getTime())) return 'N/A';
-    return date.toLocaleDateString('en-IN', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric'
-    });
-  } catch {
-    return dateString;
-  }
-};
+    if (!dateString) return 'N/A';
+    try {
+      const date = new Date(dateString);
+      if (isNaN(date.getTime())) return 'N/A';
+      return date.toLocaleDateString('en-IN', {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric'
+      });
+    } catch {
+      return dateString;
+    }
+  };
 
   if (loading) {
     return (
@@ -338,41 +335,29 @@ useEffect(() => {
               </div>
             </div>
 
-            {/* Dynamic Syllabus Section */}
-<div>
-  <h2 className="text-2xl font-bold gradient-text mb-4">Our Syllabus</h2>
-  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-    {Object.keys(syllabusData).length > 0 ? (
-      Object.entries(syllabusData).map(([grade, subjects], index) => (
-        <div key={index} className="glass-card rounded-xl p-5">
-          <h3 className="text-xl font-bold text-purple-600 mb-3">{grade}</h3>
-          <ul className="space-y-2">
-            {subjects?.map((subject, idx) => (
-              <li key={idx} className="flex items-center gap-2 text-gray-700">
-                <div className="w-2 h-2 bg-purple-500 rounded-full" />
-                {subject}
-              </li>
-            ))}
-          </ul>
-        </div>
-      ))
-    ) : (
-      <div className="col-span-full text-center py-8 text-gray-500">
-        No syllabus data available. Please check back later.
-      </div>
-    )}
-  </div>
-</div>
-
-
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              {achievements.map((achievement, index) => (
-                <div key={index} className="glass-card rounded-xl p-5 text-center">
-                  <achievement.icon className="w-12 h-12 mx-auto mb-2 text-purple-500" />
-                  <h3 className="font-bold text-gray-800">{achievement.title}</h3>
-                  <p className="text-gray-600 text-sm">Year: {achievement.year}</p>
-                </div>
-              ))}
+            <div>
+              <h2 className="text-2xl font-bold gradient-text mb-4">Our Syllabus</h2>
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+                {Object.keys(syllabusData).length > 0 ? (
+                  Object.entries(syllabusData).map(([grade, subjects], index) => (
+                    <div key={index} className="glass-card rounded-xl p-5">
+                      <h3 className="text-xl font-bold text-purple-600 mb-3">{grade}</h3>
+                      <ul className="space-y-2">
+                        {subjects?.map((subject, idx) => (
+                          <li key={idx} className="flex items-center gap-2 text-gray-700">
+                            <div className="w-2 h-2 bg-purple-500 rounded-full" />
+                            {subject}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))
+                ) : (
+                  <div className="col-span-full text-center py-8 text-gray-500">
+                    No syllabus data available. Please check back later.
+                  </div>
+                )}
+              </div>
             </div>
           </motion.div>
         ) : (
@@ -400,17 +385,16 @@ useEffect(() => {
 
             {(() => {
               const filteredByDate = dailyReportData.filter(report => {
-  if (!report.date) return false;
-  let reportDate;
-  try {
-    // Handle both string dates and Date objects
-    reportDate = new Date(report.date).toISOString().split('T')[0];
-  } catch (e) {
-    console.error('Date parsing error:', e);
-    return false;
-  }
-  return reportDate === selectedDate;
-});
+                if (!report.date) return false;
+                let reportDate;
+                try {
+                  reportDate = new Date(report.date).toISOString().split('T')[0];
+                } catch (e) {
+                  console.error('Date parsing error:', e);
+                  return false;
+                }
+                return reportDate === selectedDate;
+              });
               const displayData = filteredByDate.length > 0 ? filteredByDate : dailyReportData;
 
               if (displayData.length === 0) {
@@ -424,7 +408,6 @@ useEffect(() => {
 
               return (
                 <>
-                  {/* Mobile View */}
                   <div className="md:hidden space-y-4">
                     {displayData.map((student, index) => (
                       <motion.div
@@ -487,7 +470,6 @@ useEffect(() => {
                     ))}
                   </div>
 
-                  {/* Desktop View */}
                   <div className="hidden md:block glass-card rounded-xl p-5 overflow-x-auto">
                     <table className="w-full min-w-[800px]">
                       <thead>
@@ -535,7 +517,6 @@ useEffect(() => {
                     </table>
                   </div>
 
-                  {/* Summary Stats */}
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                     <div className="glass-card rounded-xl p-4 text-center">
                       <div className="text-2xl font-bold text-green-600">{summaryStats.presentCount}/{displayData.length}</div>
@@ -555,7 +536,6 @@ useEffect(() => {
                     </div>
                   </div>
 
-                  {/* Teacher's Observations */}
                   <div className="glass-card rounded-xl p-5">
                     <h3 className="text-lg font-bold gradient-text mb-3">Teacher's Observations</h3>
                     <div className="space-y-3">

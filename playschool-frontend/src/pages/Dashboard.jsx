@@ -3,7 +3,6 @@ import { motion } from 'framer-motion';
 import {
   UsersIcon,
   AcademicCapIcon,
-  BuildingLibraryIcon,
   StarIcon,
   CalendarIcon,
   FaceSmileIcon,
@@ -14,31 +13,86 @@ import {
 import joyKidsPlaySchool from '../assets/joykidsPlaySchool.png';
 import TeacherWithKids from '../assets/teacherwith.png';
 import playGround from '../assets/playGround.png';
+import { dashboardAPI } from '../services/apiClient';
+
 const Dashboard = () => {
   const [currentImage, setCurrentImage] = useState(0);
+  const [dashboardData, setDashboardData] = useState({
+    studentsCount: 0,
+    staffCount: 0,
+    activitiesCount: 0,
+    loading: true
+  });
+
   const carouselImages = [
     joyKidsPlaySchool,
     TeacherWithKids,
-    playGround, 
+    playGround,
   ];
-  const stats = [
-    { icon: UsersIcon, label: 'Happy Students', value: '350+', color: 'from-blue-500 to-cyan-500' },
-    { icon: AcademicCapIcon, label: 'Expert Teachers', value: '25+', color: 'from-purple-500 to-pink-500' },
-    { icon: BuildingLibraryIcon, label: 'Classrooms', value: '12', color: 'from-green-500 to-emerald-500' },
-    { icon: StarIcon, label: 'Activities', value: '30+', color: 'from-orange-500 to-red-500' },
-  ];
-  const features = [
-    { icon: FaceSmileIcon, title: 'Safe Environment', desc: 'Child-safe infrastructure with CCTV monitoring' },
-    { icon: PaintBrushIcon, title: 'Creative Learning', desc: 'Art, music, and creative activities daily' },
-    { icon: MusicalNoteIcon, title: 'Music & Dance', desc: 'Professional music and dance classes' },
-    { icon: CalendarIcon, title: 'Regular Events', desc: 'Monthly events and celebrations' },
-  ];
+
+  // Fetch dynamic data from backend
+  useEffect(() => {
+    const fetchDashboardData = async () => {
+      try {
+        const data = await dashboardAPI.getAllDashboardData();
+        setDashboardData({
+          studentsCount: data.studentsCount,
+          staffCount: data.staffCount,
+          activitiesCount: data.activitiesCount,
+          loading: false
+        });
+      } catch (error) {
+        console.error('Error fetching dashboard data:', error);
+        setDashboardData(prev => ({ ...prev, loading: false }));
+      }
+    };
+
+    fetchDashboardData();
+  }, []);
+
+  // Carousel auto-slide
   useEffect(() => {
     const interval = setInterval(() => {
       setCurrentImage((prev) => (prev + 1) % carouselImages.length);
     }, 5000);
     return () => clearInterval(interval);
   }, [carouselImages.length]);
+
+  // Dynamic stats with real data and descriptive text
+  const stats = [
+    { 
+      icon: UsersIcon, 
+      label: 'Happy Students', 
+      value: dashboardData.loading ? 'Loading...' : dashboardData.studentsCount,
+      description: 'Our School Strength',
+      subtext: 'Growing minds, bright futures',
+      color: 'from-blue-500 to-cyan-500' 
+    },
+    { 
+      icon: AcademicCapIcon, 
+      label: 'Expert Teachers', 
+      value: dashboardData.loading ? 'Loading...' : dashboardData.staffCount,
+      description: 'Dedicated Educators',
+      subtext: 'Passionate about teaching',
+      color: 'from-purple-500 to-pink-500' 
+    },
+    { 
+      icon: StarIcon, 
+      label: 'Activities', 
+      value: dashboardData.loading ? 'Loading...' : dashboardData.activitiesCount,
+      description: 'Learning Programs',
+      subtext: 'Fun & educational activities',
+      color: 'from-orange-500 to-red-500' 
+    },
+  ];
+
+  const features = [
+    { icon: FaceSmileIcon, title: 'Safe Environment', desc: 'Child-safe infrastructure with CCTV monitoring' },
+    { icon: PaintBrushIcon, title: 'Creative Learning', desc: 'Art, music, and creative activities daily' },
+    { icon: MusicalNoteIcon, title: 'Music & Dance', desc: 'Professional music and dance classes' },
+    { icon: CalendarIcon, title: 'Regular Events', desc: 'Monthly events and celebrations' },
+  ];
+
   return (
     <div className="w-full space-y-4 sm:space-y-6 md:space-y-8 overflow-x-hidden box-border">
       {/* Welcome Section */}
@@ -54,6 +108,7 @@ const Dashboard = () => {
           Where learning meets fun and every child shines bright ✨
         </p>
       </motion.div>
+
       {/* Carousel */}
       <motion.div
         initial={{ opacity: 0, scale: 0.95 }}
@@ -90,8 +145,9 @@ const Dashboard = () => {
           ))}
         </div>
       </motion.div>
-      {/* Stats Grid */}
-      <div className="grid grid-cols-1 xs:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+
+      {/* Stats Grid - 3 cards with descriptions */}
+      <div className="grid grid-cols-1 xs:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
         {stats.map((stat, index) => (
           <motion.div
             key={index}
@@ -101,11 +157,16 @@ const Dashboard = () => {
             className={`glass-card rounded-xl sm:rounded-2xl p-4 sm:p-6 bg-gradient-to-br ${stat.color} text-white`}
           >
             <stat.icon className="w-10 h-10 sm:w-12 sm:h-12 mb-3 sm:mb-4 text-white/90" />
-            <h3 className="text-2xl sm:text-3xl font-bold">{stat.value}</h3>
-            <p className="text-xs sm:text-sm opacity-90">{stat.label}</p>
+            <h3 className="text-3xl sm:text-4xl font-bold">{stat.value}</h3>
+            <p className="text-base sm:text-lg font-semibold mt-1">{stat.label}</p>
+            <div className="mt-3 pt-3 border-t border-white/20">
+              <p className="text-xs sm:text-sm opacity-90 font-medium">{stat.description}</p>
+              <p className="text-xs opacity-75 mt-1">{stat.subtext}</p>
+            </div>
           </motion.div>
         ))}
       </div>
+
       {/* Features Grid */}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
@@ -136,38 +197,8 @@ const Dashboard = () => {
           ))}
         </div>
       </motion.div>
-      {/* School Highlights */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.6 }}
-        className="glass-card rounded-xl sm:rounded-2xl p-4 sm:p-6 md:p-8"
-      >
-        <h2 className="text-xl sm:text-2xl md:text-3xl font-bold gradient-text mb-4 sm:mb-6">
-          School Highlights
-        </h2>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
-          {[
-            { label: 'Years of Excellence', value: '10+' },
-            { label: 'Awards Won', value: '25+' },
-            { label: 'Academic Programs', value: '6' },
-            { label: 'Parent Satisfaction', value: '98%' },
-          ].map((item, index) => (
-            <div
-              key={index}
-              className="text-center p-2 sm:p-4 min-w-0"
-            >
-              <div className="text-xl sm:text-2xl font-bold text-purple-600">
-                {item.value}
-              </div>
-              <div className="text-[10px] xs:text-xs sm:text-sm text-gray-600 leading-snug mt-0.5 sm:mt-1">
-                {item.label}
-              </div>
-            </div>
-          ))}
-        </div>
-      </motion.div>
     </div>
   );
 };
+
 export default Dashboard;
