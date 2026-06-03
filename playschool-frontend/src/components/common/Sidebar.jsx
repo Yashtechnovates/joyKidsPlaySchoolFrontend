@@ -93,7 +93,7 @@ const Sidebar = ({ isOpen, setIsOpen }) => {
             animate={{ opacity: 1 }}
           >
             <div className="text-xs text-white/60 text-center">
-              © 2024 PlaySchool
+              © 2026 JoyKidsPlaySchool
             </div>
           </motion.div>
         )}

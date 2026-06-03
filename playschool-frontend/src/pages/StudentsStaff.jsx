@@ -4,9 +4,6 @@ import {
   StarIcon,
   EnvelopeIcon,
   BriefcaseIcon,
-  TrophyIcon,
-  ChartBarIcon,
-  UserGroupIcon,
 } from '@heroicons/react/24/solid';
 import { staffAPI } from '../services/staffAPI';
 
@@ -22,11 +19,14 @@ const StudentsStaff = () => {
       try {
         setLoading(true);
         console.log('Fetching staff data...');
-        const data = await staffAPI.getAll();
-        console.log('Staff data received:', data);
+        
+        // Use the new getCategorizedStaff method
+        const categorizedData = await staffAPI.getCategorizedStaff();
+        console.log('Categorized staff data:', categorizedData);
+        
         setStaff({
-          teachers: data.teachers || [],
-          support: data.support || [],
+          teachers: categorizedData.teachers || [],
+          support: categorizedData.support || [],
         });
         setError(null);
       } catch (err) {
@@ -38,16 +38,21 @@ const StudentsStaff = () => {
     };
     fetchStaff();
   }, []);
-  const achievements = [
-    { title: 'Best Play School Award', year: '2023', icon: TrophyIcon, color: 'from-yellow-400 to-orange-500' },
-    { title: 'Teacher Excellence Award', year: '2023', icon: StarIcon, color: 'from-blue-400 to-cyan-500' },
-    { title: 'Innovation in Education', year: '2022', icon: ChartBarIcon, color: 'from-green-400 to-emerald-500' },
-  ];
-  const performanceStats = [
-    { label: 'Teacher Satisfaction', value: '96%', icon: UserGroupIcon },
-    { label: 'Staff Retention', value: '92%', icon: BriefcaseIcon },
-    { label: 'Training Hours/Year', value: '120+', icon: TrophyIcon },
-  ];
+
+  // ============ COMMENTED OUT - ACHIEVEMENTS SECTION ============
+  // const achievements = [
+  //   { title: 'Best Play School Award', year: '2023', icon: TrophyIcon, color: 'from-yellow-400 to-orange-500' },
+  //   { title: 'Teacher Excellence Award', year: '2023', icon: StarIcon, color: 'from-blue-400 to-cyan-500' },
+  //   { title: 'Innovation in Education', year: '2022', icon: ChartBarIcon, color: 'from-green-400 to-emerald-500' },
+  // ];
+
+  // ============ COMMENTED OUT - PERFORMANCE STATS SECTION ============
+  // const performanceStats = [
+  //   { label: 'Teacher Satisfaction', value: '96%', icon: UserGroupIcon },
+  //   { label: 'Staff Retention', value: '92%', icon: BriefcaseIcon },
+  //   { label: 'Training Hours/Year', value: '120+', icon: TrophyIcon },
+  // ];
+
   if (loading) {
     return (
       <div className="min-h-[50vh] sm:min-h-screen flex items-center justify-center px-4">
@@ -58,6 +63,7 @@ const StudentsStaff = () => {
       </div>
     );
   }
+
   if (error) {
     return (
       <div className="min-h-[50vh] sm:min-h-screen flex items-center justify-center px-4">
@@ -75,9 +81,10 @@ const StudentsStaff = () => {
       </div>
     );
   }
+
   return (
     <div className="w-full max-w-full space-y-4 sm:space-y-6 md:space-y-8 overflow-x-hidden">
-      {/* Hero */}
+      {/* Hero Section */}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -102,7 +109,8 @@ const StudentsStaff = () => {
           </svg>
         </div>
       </motion.div>
-      {/* Tabs */}
+
+      {/* Tabs for Teachers and Support Staff */}
       <div className="flex flex-col xs:flex-row gap-2 bg-white/50 rounded-xl p-1">
         <button
           type="button"
@@ -127,7 +135,8 @@ const StudentsStaff = () => {
           Support Staff ({staff.support?.length || 0})
         </button>
       </div>
-      {/* Staff cards */}
+
+      {/* Staff Cards Grid */}
       <AnimatePresence mode="wait">
         <motion.div
           key={activeTab}
@@ -184,7 +193,9 @@ const StudentsStaff = () => {
           )}
         </motion.div>
       </AnimatePresence>
-      {/* Performance Overview */}
+
+      {/* ============ COMMENTED OUT - PERFORMANCE OVERVIEW SECTION ============ */}
+      {/*
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -208,7 +219,10 @@ const StudentsStaff = () => {
           ))}
         </div>
       </motion.div>
-      {/* Achievements */}
+      */}
+
+      {/* ============ COMMENTED OUT - ACHIEVEMENTS SECTION ============ */}
+      {/*
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -238,7 +252,9 @@ const StudentsStaff = () => {
           ))}
         </div>
       </motion.div>
+      */}
     </div>
   );
 };
+
 export default StudentsStaff;
