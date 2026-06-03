@@ -20,12 +20,12 @@ const Footer = () => {
     },
     { 
       icon: FaWhatsapp, 
-      url: 'https://wa.me/917358231435',
+      url: 'https://wa.me/919003754100',
       label: 'Message on WhatsApp'
     },
     { 
       icon: FaEnvelope, 
-      url: 'mailto:mrcmsmohith04@gmail.com',
+      url: 'mailto:mrcmsmohith0',
       label: 'Send Email'
     },
   ];
