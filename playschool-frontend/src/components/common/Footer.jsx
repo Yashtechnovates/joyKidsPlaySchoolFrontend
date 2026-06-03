@@ -25,7 +25,7 @@ const Footer = () => {
     },
     { 
       icon: FaEnvelope, 
-      url: 'mailto:mrcmsmohith04@gmail.com',
+      url: 'mailto:joykidsmyd@gmail.com',
       label: 'Send Email'
     },
   ];

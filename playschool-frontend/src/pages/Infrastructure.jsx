@@ -1,4 +1,3 @@
-/* eslint-disable no-unused-vars */
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import {
@@ -16,7 +15,6 @@ import {
   Activity,
   ArrowRight,
   BadgeCheck,
-  Phone,
   MessageCircle,
   Sparkles,
   Camera,
@@ -62,7 +60,6 @@ const Infrastructure = () => {
   const [facilityCards, setFacilityCards] = useState([]);
   const [galleryImages, setGalleryImages] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
 
   // Fetch facilities and gallery images from backend API
   useEffect(() => {
@@ -109,11 +106,9 @@ const Infrastructure = () => {
         }));
         
         setGalleryImages(mappedGallery);
-        setError(null);
       } catch (err) {
         console.error('Error fetching infrastructure data:', err);
         setFacilityCards(defaultFacilities);
-        setError('Using default facilities data');
       } finally {
         setLoading(false);
       }
@@ -146,15 +141,10 @@ const Infrastructure = () => {
   };
 
   const handleWhatsAppContact = () => {
-    const phoneNumber = '918248743049';
+    const phoneNumber = '919003754100';
     const message = "Hello, I'm interested in learning more about your school infrastructure. Can you please provide more information?";
     const whatsappUrl = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`;
     window.open(whatsappUrl, '_blank');
-  };
-
-  const handlePhoneCall = () => {
-    const phoneNumber = '+918248743049';
-    window.location.href = `tel:${phoneNumber}`;
   };
 
   const displayFacilities = facilityCards.length > 0 ? facilityCards : defaultFacilities;
@@ -441,7 +431,7 @@ const Infrastructure = () => {
       )}
 
       {/* Contact Section */}
-      <div className="bg-gradient-to-r from-amber-800 to-orange-800 py-10 sm:py-12 md:py-16">
+      <div className="bg-gradient-to-r from-pink-500 to-purple-500 py-10 sm:py-12 md:py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -452,7 +442,7 @@ const Infrastructure = () => {
             <h2 className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-bold text-white mb-3 sm:mb-4 font-serif px-2">
               Get in Touch With Us
             </h2>
-            <p className="text-purple-100 mb-6 sm:mb-8 max-w-2xl mx-auto text-sm sm:text-base px-4 leading-relaxed">
+            <p className="text-white mb-6 sm:mb-8 max-w-2xl mx-auto text-sm sm:text-base px-4 leading-relaxed">
               Have questions about our infrastructure? We&apos;re here to help! Contact us for a personal campus tour.
             </p>
 
@@ -462,7 +452,7 @@ const Infrastructure = () => {
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
                 onClick={handleWhatsAppContact}
-                className="inline-flex items-center justify-center px-4 sm:px-6 py-2.5 bg-green-600 text-white rounded-full font-semibold hover:shadow-xl transition-all gap-2 text-sm sm:text-base"
+                className="inline-flex items-center justify-center px-4 sm:px-6 py-2.5 bg-green-400 text-white rounded-full font-semibold hover:shadow-xl transition-all gap-2 text-sm sm:text-base"
               >
                 <MessageCircle size={18} className="group-hover:animate-pulse sm:w-5 sm:h-5" />
                 Chat on WhatsApp
@@ -487,11 +477,12 @@ const Infrastructure = () => {
               </motion.button>
             </div>
 
-            <div className="mt-6 sm:mt-8 text-center text-purple-100 px-4">
+            <div className="mt-6 sm:mt-8 text-center text-white px-4">
               <p className="text-xs sm:text-sm leading-relaxed break-words">
-                📞 +91 8248743049 | 📍 123 School Street, Your City
+                📞 +91 9003754100
+ | 📍 3/252 RadhaKrishnan Street, Srinivasapuram East, Mayiladuthurai, Pincode: 609001
               </p>
-              <p className="text-[10px] sm:text-xs mt-2">Monday - Friday: 9:00 AM to 4:00 PM</p>
+              <p className="text-[10px] sm:text-xs mt-2">Monday - Friday: 9:00 AM to 1:00 PM</p>
             </div>
           </motion.div>
         </div>

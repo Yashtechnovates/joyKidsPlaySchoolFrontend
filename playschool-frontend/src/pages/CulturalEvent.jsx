@@ -13,6 +13,10 @@ import {
   MapPin,
   Clock,
   X,
+  Phone,
+  Mail,
+  MessageCircle,
+  Building2,
 } from 'lucide-react';
 
 const CulturalEvents = () => {
@@ -23,43 +27,54 @@ const CulturalEvents = () => {
   const [error, setError] = useState(null);
   const [selectedEvent, setSelectedEvent] = useState(null);
   const [showEventModal, setShowEventModal] = useState(false);
+  const [showContactModal, setShowContactModal] = useState(false);
+
+  // School contact details (static)
+  const schoolContact = {
+    name: 'Joy Kids Play School',
+    address: '123, Green Avenue, Near City Park, New Delhi - 110001',
+    phone: '+91 8248743049',
+    email: 'info@joykidsplayschool.com',
+    whatsapp: '+91 8248743049',
+    timing: 'Monday - Friday: 9:00 AM - 4:00 PM',
+    website: 'www.joykidsplayschool.com'
+  };
 
   useEffect(() => {
-  const fetchEvents = async () => {
-    try {
-      setLoading(true);
-      const response = await fetch('http://localhost:5000/api/events');
-      const data = await response.json();
-      
-      let allEvents = data.data || data || [];
-      console.log('Fetched events:', allEvents.length);
-      
-      // For now, show all events in both sections based on date
-      const today = new Date();
-      today.setHours(0, 0, 0, 0);
-      
-      const upcoming = allEvents.filter(e => {
-        const eventDate = new Date(e.date);
-        return eventDate >= today;
-      });
-      
-      const past = allEvents.filter(e => {
-        const eventDate = new Date(e.date);
-        return eventDate < today;
-      });
-      
-      setUpcomingEvents(upcoming);
-      setPastEvents(past);
-      setError(null);
-    } catch (err) {
-      console.error('Error fetching events:', err);
-      setError('Failed to load events data');
-    } finally {
-      setLoading(false);
-    }
-  };
-  fetchEvents();
-}, []);
+    const fetchEvents = async () => {
+      try {
+        setLoading(true);
+        const response = await fetch('http://localhost:5000/api/events');
+        const data = await response.json();
+        
+        let allEvents = data.data || data || [];
+        console.log('Fetched events:', allEvents.length);
+        
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        
+        const upcoming = allEvents.filter(e => {
+          const eventDate = new Date(e.date);
+          return eventDate >= today;
+        });
+        
+        const past = allEvents.filter(e => {
+          const eventDate = new Date(e.date);
+          return eventDate < today;
+        });
+        
+        setUpcomingEvents(upcoming);
+        setPastEvents(past);
+        setError(null);
+      } catch (err) {
+        console.error('Error fetching events:', err);
+        setError('Failed to load events data');
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchEvents();
+  }, []);
 
   const getIconComponent = (iconName) => {
     const icons = {
@@ -71,6 +86,31 @@ const CulturalEvents = () => {
   const openEventDetails = (event) => {
     setSelectedEvent(event);
     setShowEventModal(true);
+  };
+
+  // WhatsApp: Opens with pre-filled message
+  const handleWhatsApp = () => {
+    const whatsappNumber = schoolContact.whatsapp.replace(/[^0-9]/g, '');
+    const message = encodeURIComponent(`Hello, I'm interested in learning more about the upcoming events at ${schoolContact.name}. Could you please share more details?`);
+    window.open(`https://wa.me/${whatsappNumber}?text=${message}`, '_blank');
+  };
+
+  // Email: Opens default email client with pre-filled recipient, subject, and body
+  const handleEmail = () => {
+    const email = schoolContact.email;
+    const subject = encodeURIComponent('Enquiry about School Events');
+    const body = encodeURIComponent(
+      `Hello,\n\nI would like to know more about the upcoming events and activities at ${schoolContact.name}.\n\nPlease share the following details:\n- Upcoming event schedule\n- Participation details\n- Any registration requirements\n\nThank you.\n\nRegards,\n[Your Name]`
+    );
+    
+    // Open default email client with pre-filled fields
+    window.location.href = `mailto:${email}?subject=${subject}&body=${body}`;
+  };
+
+  // Phone call
+  const handleCall = () => {
+    const phoneNumber = schoolContact.phone.replace(/[^0-9]/g, '');
+    window.location.href = `tel:${phoneNumber}`;
   };
 
   if (loading) {
@@ -163,7 +203,7 @@ const CulturalEvents = () => {
         </div>
       </div>
 
-      {/* Past Events Section (Cards with image + description) */}
+      {/* Past Events Section */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 md:py-20" ref={memorableRef}>
         <motion.div
           initial={{ opacity: 0 }}
@@ -193,16 +233,15 @@ const CulturalEvents = () => {
                 onClick={() => openEventDetails(event)}
               >
                 <div className="flex flex-col lg:flex-row gap-0 lg:gap-12 items-stretch bg-white rounded-xl sm:rounded-2xl md:rounded-3xl shadow-lg hover:shadow-2xl transition-all duration-500 overflow-hidden">
-                  {/* Image Section */}
                   <div className="w-full lg:w-1/2 relative overflow-hidden h-48 xs:h-56 sm:h-64 md:h-80 lg:h-[400px] bg-gradient-to-br from-amber-100 to-orange-100 shrink-0">
                     <img
-  src={event.image || event.imageUrl}
-  alt={event.title}
-  className="w-full h-full object-cover"
-  onError={(e) => {
-    e.target.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(event.title)}&background=f59e0b&color=fff&bold=true`;
-  }}
-/>
+                      src={event.image || event.imageUrl}
+                      alt={event.title}
+                      className="w-full h-full object-cover"
+                      onError={(e) => {
+                        e.target.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(event.title)}&background=f59e0b&color=fff&bold=true`;
+                      }}
+                    />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
                     <div className="absolute bottom-3 left-3 flex items-center gap-1.5 text-white bg-black/30 px-2 py-1 rounded-full">
                       <Calendar size={12} />
@@ -210,7 +249,6 @@ const CulturalEvents = () => {
                     </div>
                   </div>
 
-                  {/* Content Section */}
                   <div className="w-full lg:w-1/2 p-4 sm:p-6 md:p-8 lg:p-10 flex flex-col justify-center min-w-0">
                     <div className="mb-3">
                       <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-purple-100 text-purple-700 rounded-full text-xs font-medium">
@@ -242,7 +280,7 @@ const CulturalEvents = () => {
         </div>
       </div>
 
-      {/* Event Gallery - fills extra space with past event images */}
+      {/* Event Gallery */}
       <div className="bg-white py-10 sm:py-14">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <motion.div initial={{ opacity: 0, y: 10 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="text-center mb-6">
@@ -264,7 +302,6 @@ const CulturalEvents = () => {
                 </div>
               </div>
             ))}
-            {/* Fallback tiles if no pastEvents */}
             {(!pastEvents || pastEvents.length === 0) && Array.from({ length: 8 }).map((_, i) => (
               <div key={`placeholder-${i}`} className="rounded-lg overflow-hidden bg-gray-50 shadow-sm">
                 <img src={`https://picsum.photos/400/300?random=gallery-${i}`} alt={`Placeholder ${i}`} className="w-full h-40 object-cover" />
@@ -278,7 +315,7 @@ const CulturalEvents = () => {
         </div>
       </div>
 
-      {/* Upcoming Events Section (Simple List with Arrow) */}
+      {/* Upcoming Events Section */}
       <div className="bg-gradient-to-br from-purple-50 to-pink-50 py-10 sm:py-14 md:py-20">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <motion.div
@@ -336,19 +373,121 @@ const CulturalEvents = () => {
             )}
           </div>
 
+          {/* Contact Button - Auto width */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            className="text-center mt-8 px-4"
+            className="flex justify-center mt-8 px-4"
           >
-            <p className="text-gray-600 mb-3 text-sm">Want to participate in our upcoming events?</p>
-            <button className="w-full xs:w-auto px-6 py-2 bg-transparent border-2 border-purple-500 text-purple-600 rounded-full font-semibold hover:bg-purple-500 hover:text-white transition-all text-sm">
+            <button
+              onClick={() => setShowContactModal(true)}
+              className="inline-flex items-center gap-2 px-6 py-2.5 bg-transparent border-2 border-purple-500 text-purple-600 rounded-full font-semibold hover:bg-purple-500 hover:text-white transition-all text-sm"
+            >
+              <Building2 size={16} />
               Contact School Office
             </button>
           </motion.div>
         </div>
       </div>
+
+      {/* Contact Modal */}
+      {showContactModal && (
+        <>
+          <div className="fixed inset-0 bg-black/60 z-50" onClick={() => setShowContactModal(false)} />
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+            <div className="bg-pink-50 rounded-2xl max-w-md w-full max-h-[90vh] overflow-y-auto">
+              <div className="sticky top-0 bg-pink-50 border-b p-4 flex justify-between items-center">
+                <h3 className="text-xl font-bold text-gray-800 flex items-center gap-2">
+                  <Building2 size={22} className="text-purple-600" />
+                  {schoolContact.name}
+                </h3>
+                <button onClick={() => setShowContactModal(false)} className="p-1 hover:bg-gray-100 rounded-full">
+                  <X size={24} />
+                </button>
+              </div>
+              <div className="p-6 space-y-5">
+                {/* Address */}
+                <div className="flex items-start gap-3">
+                  <MapPin size={20} className="text-purple-500 mt-0.5 shrink-0" />
+                  <div>
+                    <p className="text-sm font-medium text-gray-700">Address</p>
+                    <p className="text-gray-600 text-sm">{schoolContact.address}</p>
+                  </div>
+                </div>
+
+                {/* Phone */}
+                <div className="flex items-start gap-3">
+                  <Phone size={20} className="text-green-500 mt-0.5 shrink-0" />
+                  <div>
+                    <p className="text-sm font-medium text-gray-700">Phone Number</p>
+                    <p className="text-gray-600 text-sm">{schoolContact.phone}</p>
+                    <button
+                      onClick={handleCall}
+                      className="mt-1 text-xs text-green-600 hover:text-green-700 font-medium"
+                    >
+                      Tap to call →
+                    </button>
+                  </div>
+                </div>
+
+                {/* Email - Opens default email client with pre-filled content */}
+                <div className="flex items-start gap-3">
+                  <Mail size={20} className="text-blue-500 mt-0.5 shrink-0" />
+                  <div>
+                    <p className="text-sm font-medium text-gray-700">Email</p>
+                    <p className="text-gray-600 text-sm">{schoolContact.email}</p>
+                    <button
+                      onClick={handleEmail}
+                      className="mt-1 text-xs text-blue-600 hover:text-blue-700 font-medium"
+                    >
+                      Send email →
+                    </button>
+                  </div>
+                </div>
+
+                {/* WhatsApp - Opens WhatsApp with pre-filled message */}
+                <div className="flex items-start gap-3">
+                  <MessageCircle size={20} className="text-green-400 mt-0.5 shrink-0" />
+                  <div>
+                    <p className="text-sm font-medium text-gray-700">WhatsApp</p>
+                    <p className="text-gray-600 text-sm">{schoolContact.whatsapp}</p>
+                    <button
+                      onClick={handleWhatsApp}
+                      className="mt-1 text-xs text-green-400 hover:text-green-500 font-medium"
+                    >
+                      Chat on WhatsApp →
+                    </button>
+                  </div>
+                </div>
+
+                {/* Timing */}
+                <div className="flex items-start gap-3">
+                  <Clock size={20} className="text-orange-500 mt-0.5 shrink-0" />
+                  <div>
+                    <p className="text-sm font-medium text-gray-700">School Hours</p>
+                    <p className="text-gray-600 text-sm">{schoolContact.timing}</p>
+                  </div>
+                </div>
+
+                <div className="border-t border-gray-100 pt-4">
+                  <p className="text-xs text-gray-400 text-center">
+                    Visit us for a campus tour or call to learn more about our events and admissions
+                  </p>
+                </div>
+              </div>
+              <div className="sticky bottom-0 bg-pink-50 border-t p-4">
+                <button
+                  onClick={() => setShowContactModal(false)}
+                  className="w-full bg-gradient-to-r from-purple-600 to-pink-600 text-white py-2 rounded-lg hover:opacity-90 transition-all"
+                >
+                  Close
+                </button>
+              </div>
+            </div>
+          </div>
+        </>
+      )}
 
       {/* Event Details Modal */}
       {showEventModal && selectedEvent && (
